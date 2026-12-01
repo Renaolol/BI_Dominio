@@ -44,11 +44,29 @@ with st.expander("Férias"):
     ferias = vencimento_ferias(hoje,prox_tres_meses)
     ferias_list = []
     for x in ferias:
-        ferias_list.append([x[1],x[2],x[3].strftime("%d/%m/%Y"),
-                            (x[5]+relativedelta(months=12)).strftime("%d/%m/%Y"),
-                            (x[3]-(x[5]+relativedelta(months=12))).days*(-1)+1])
-    ferias_df = pd.DataFrame(ferias_list,columns=["Empresa","Funcionário","Data Limite",
-                                                "Aquisitivo","Dias"])    
+        dias_periodo_atual = (x[3] - (x[5] + relativedelta(months=12))).days * (-1) + 1
+        saldo_anterior = int(x[6] or 0)
+        ferias_list.append([
+            x[1],
+            x[2],
+            x[3].strftime("%d/%m/%Y"),
+            (x[5] + relativedelta(months=12)).strftime("%d/%m/%Y"),
+            dias_periodo_atual,
+            saldo_anterior,
+            dias_periodo_atual + saldo_anterior,
+        ])
+    ferias_df = pd.DataFrame(
+        ferias_list,
+        columns=[
+            "Empresa",
+            "Funcionário",
+            "Data Limite",
+            "Aquisitivo",
+            "Dias do período atual",
+            "Saldo anterior pendente",
+            "Total disponível",
+        ],
+    )
     st.write(ferias_df)
 
 with st.expander("Admissões e Demissões"):

@@ -187,7 +187,24 @@ def vencimento_ferias (competencia_incial, competencia_final):
             """
     query2 = """
             SELECT
-            f.CODI_EMP, emp.NOME, e.nome, f.LIMITE_PARA_GOZO, f.SITUACAO, f.DATA_FIM
+            f.CODI_EMP, emp.NOME, e.nome, f.LIMITE_PARA_GOZO, f.SITUACAO, f.DATA_FIM,
+            (
+                SELECT COALESCE(SUM(
+                    COALESCE(p.DIAS_DIREITO, 0)
+                    - COALESCE(p.DIAS_GOZADOS, 0)
+                    - COALESCE(p.DIAS_ABONO, 0)
+                ), 0)
+                FROM bethadba.FOFERIAS_AQUISITIVOS p
+                WHERE p.CODI_EMP = f.CODI_EMP
+                  AND p.I_EMPREGADOS = f.I_EMPREGADOS
+                  AND p.DATA_INICIO < f.DATA_INICIO
+                  AND p.SITUACAO IN (1, 2)
+                  AND (
+                      COALESCE(p.DIAS_DIREITO, 0)
+                      - COALESCE(p.DIAS_GOZADOS, 0)
+                      - COALESCE(p.DIAS_ABONO, 0)
+                  ) > 0
+            ) AS SALDO_ANTERIOR_PENDENTE
             FROM
             bethadba.FOFERIAS_AQUISITIVOS f
             LEFT JOIN
